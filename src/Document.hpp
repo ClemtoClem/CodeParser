@@ -4,23 +4,49 @@
 #include <string>
 #include <fstream>
 #include <sstream>
-#include "Node.hpp"
+#include <memory>
 
-bool checkExtensions(const std::string &filename, const std::vector<std::string> &extensions);
+enum class DocumentType {
+    INI,
+    YAML,
+    JSON,
+    XML,
+};
 
-void removeEmptyLines(std::string &content);
+class Node;
 
-class Document {
+class Document : public std::enable_shared_from_this<Document> {
 public:
-    Document(std::string &type) : _type(type) {}
-    virtual bool loadFile(const std::string &filename) = 0;
-    virtual bool saveInFile(const std::string &filename) = 0;
-    virtual const std::string getError() const = 0;
-    virtual Node *getRoot() const = 0;
-    virtual void deleteAllNodes() = 0;
+    friend class Node;
+
+    Document(DocumentType type) : _type(type), _root(nullptr) {}
+
+    virtual ~Document() {}
+
+    DocumentType getType() const { return _type; }
+
+    virtual bool decode(std::istream &is) = 0;
+    virtual std::string encode() const = 0;
+
+    bool decodeStr(const std::string &content);
+
+    bool load(const std::string &filename);
+
+    bool save(const std::string &filename) const;
+    
+    std::shared_ptr<Node> getRoot() const { return _root; };
+
+    void setRoot(std::shared_ptr<Node> node);
+
+    void clear() { _root = nullptr; };
+
+protected:
+    virtual std::shared_ptr<Node> parse(const std::string& value) = 0;
+    virtual std::string stringfy(std::shared_ptr<Node> node) const = 0;
 
 private:
-    std::string _type;
+    DocumentType _type;
+    std::shared_ptr<Node> _root;
 };
 
 #endif // __DOCUMENT_HPP

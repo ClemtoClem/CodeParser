@@ -1,81 +1,99 @@
 #include "Node.hpp"
+#include "Document.hpp"
 
-Node::Node(const std::string &type, const std::string &name, Data *data, Node *parent)
-    : _tyoe(type), _name(name), data(data), _parent(parent), _firstChild(nullptr), _lastChild(nullptr), _nextChild(nullptr), _nbChildren(0)
-{
-}
+// ===================================================================
+// ArrayNode
+// ===================================================================
 
-Node::~Node() {
-    deleteAllNodes();
-    delete data;
-}
-
-const std::string &Node::getType() const {
-    return _type;
-}
-
-const std::string &Node::getName() const {
-    return _name;
-}
-
-Node *Node::getParent() const {
-    return _parent;
-}
-
-Node *Node::getChild(const std::string &name) const {
-    Node *node = _firstChild;
-    while (node != nullptr) {
-        if (node->_name == name) {
-            break;
-        } else {
-            node = node->_nextChild;
-        }
+std::shared_ptr<Node> ArrayNode::clone() const {
+    auto newArr = std::make_shared<ArrayNode>();
+    for (const auto& child : _array) {
+        newArr->add(child->clone());
     }
-    return node;
+    return newArr;
 }
 
-size_t Node::getNbChildren() const {
-    return _nbChildren;
-}
-
-void Node::addChild(Node *newChild) {
-    if (newChild) {
-        if (_lastChild) {
-            _lastChild->_nextChild = newChild;
-            _lastChild = newChild;
-        } else {
-            _firstChild = _lastChild = newChild;
-        }
-        _nbChildren++;
+void ArrayNode::link(std::shared_ptr<Document> doc) {
+    Node::link(doc);
+    for (auto& child : _array) {
+        if (child) child->link(doc);
     }
 }
 
-Node *Node::getNode(const std::string &name) const {
-    Node *node = _firstChild;
-    while (node != nullptr) {
-        if (node->_name == name) {
-            break;
-        } else {
-            Node *node2 = node->getNode(name);
-            if (node2) {
-                node = node2;
-                break;
-            } else {
-                node = node->_nextChild;
-            }
-        }
-    }
-    return node;
+std::shared_ptr<Node> ArrayNode::pop() {
+    if (_array.empty()) return nullptr;
+    auto last = _array.back();
+    _array.pop_back();
+    return last;
 }
 
-void Node::deleteAllNodes() {
-    Node *node, *current;
-    node = current = _firstChild;
-    while (node != nullptr) {
-        current = current->_nextChild;
-        delete node;
-        node = current;
+std::shared_ptr<ArrayNode> ArrayNode::add(std::shared_ptr<Node> node) {
+    node->setParent(shared_from_this());
+    if (_doc) node->link(_doc);
+    _array.push_back(node);
+    return std::dynamic_pointer_cast<ArrayNode>(shared_from_this());
+}
+
+std::shared_ptr<Node> ArrayNode::get(size_t index) {
+    if (_array.empty() || index >= _array.size()) return nullptr;
+    return _array[index];
+}
+
+std::shared_ptr<ArrayNode> ArrayNode::set(size_t index, std::shared_ptr<Node> node) {
+    if (index < _array.size()) {
+        node->setParent(shared_from_this());
+        if (_doc) node->link(_doc);
+        _array[index] = node;
     }
-    _nbChildren = 0;
-    _firstChild = _lastChild = nullptr;
+    return std::dynamic_pointer_cast<ArrayNode>(shared_from_this());
+}
+
+std::shared_ptr<ArrayNode> ArrayNode::cut(size_t begin, size_t end) {
+    auto result = std::make_shared<ArrayNode>();
+    if (begin >= end || begin >= _array.size()) return result;
+
+    end = std::min(end, _array.size());
+    for (size_t i = begin; i < end; i++) {
+        result->add(_array[i]);
+    }
+    return result;
+}
+
+std::shared_ptr<ArrayNode> ArrayNode::invert() {
+    auto result = std::make_shared<ArrayNode>();
+    for (size_t i = _array.size(); i > 0; i--) {
+        result->add(_array[i-1]);
+    }
+    return result;
+}
+
+// ===================================================================
+// ObjevtNode
+// ===================================================================
+
+std::shared_ptr<Node> ObjectNode::clone() const {
+    auto newObj = std::make_shared<ObjectNode>();
+    for (const auto& pair : _map) {
+        newObj->set(pair.first, pair.second->clone());
+    }
+    return newObj;
+}
+
+void ObjectNode::link(std::shared_ptr<Document> doc) {
+    Node::link(doc);
+    for (auto& pair : _map) {
+        if (pair.second) pair.second->link(doc);
+    }
+}
+
+std::shared_ptr<ObjectNode> ObjectNode::set(const std::string &key, std::shared_ptr<Node> value) {
+    value->setParent(shared_from_this());
+    if (_doc) value->link(_doc);
+    _map[key] = value;
+    return std::dynamic_pointer_cast<ObjectNode>(shared_from_this());
+}
+
+std::shared_ptr<Node> ObjectNode::get(const std::string &key) const {
+    auto it = _map.find(key);
+    return (it != _map.end()) ? it->second : nullptr;
 }

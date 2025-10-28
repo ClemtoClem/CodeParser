@@ -1,4 +1,4 @@
-PROJECT_NAME := signaux
+PROJECT_NAME := Polymorph
 CC        := g++
 SRCDIR    := src
 HEADERDIR := src

@@ -1,28 +1,32 @@
 #include "Document.hpp"
+#include "Node.hpp"
 
-bool checkExtensions(const std::string &filename, const std::vector<std::string> &extensions) {
-    // Vérifier que l'extension du fichier est bien une des extensions autorisées
-    std::string extension = filename.substr(filename.find_last_of(".") + 1);
-    for (const std::string &ext : extensions) {
-        if (ext != extension) {
-            return false;
-        }
-    }
-    return true;
+bool Document::decodeStr(const std::string &content) {
+    std::istringstream ss(content);
+    return decode(ss);
 }
 
-void removeEmptyLines(std::string &content)
-{
-    // Supprimer les lignes vides
-    std::istringstream contentStream(content);
-    std::ostringstream resultStream;
-    std::string line;
-    
-    while (std::getline(contentStream, line)) {
-        if (!line.empty()) {
-            resultStream << line << "\n";
-        }
+bool Document::load(const std::string &filename) {
+    std::ifstream is(filename.c_str());
+    if (is.is_open())
+        return decode(is);
+    return false;
+}
+
+bool Document::save(const std::string &filename) const {
+    std::ofstream os(filename.c_str());
+    if (os.is_open()) {
+        std::string str = encode();
+        os << str;
+        return !str.empty();
     }
-    
-    content = resultStream.str();
+    return false;
+}
+
+void Document::setRoot(std::shared_ptr<Node> node) {
+    _root = node;
+    if (_root) {
+        // Lie récursivement tous les nœuds à ce document
+        _root->link(shared_from_this());
+    }
 }
