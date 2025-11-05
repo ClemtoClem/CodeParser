@@ -5,5 +5,5 @@
 |-|-|-|
 | Ini  | oui | non |
 | Json | oui | oui |
-| Xml  | non | non |
+| Xml  | oui | oui |
 | Yaml | non | non |

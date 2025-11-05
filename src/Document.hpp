@@ -14,6 +14,7 @@ enum class DocumentType {
 };
 
 class Node;
+class ObjectNode;
 
 class Document : public std::enable_shared_from_this<Document> {
 public:
@@ -34,9 +35,9 @@ public:
 
     bool save(const std::string &filename) const;
     
-    std::shared_ptr<Node> getRoot() const { return _root; };
+    std::shared_ptr<ObjectNode> getRoot() const { return _root; };
 
-    void setRoot(std::shared_ptr<Node> node);
+    void setRoot(std::shared_ptr<ObjectNode> node);
 
     void clear() { _root = nullptr; };
 
@@ -46,7 +47,7 @@ protected:
 
 private:
     DocumentType _type;
-    std::shared_ptr<Node> _root;
+    std::shared_ptr<ObjectNode> _root;
 };
 
 #endif // __DOCUMENT_HPP

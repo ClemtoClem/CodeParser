@@ -1,3 +1,4 @@
+#include "LinkedMap.hpp"
 #include "Document.hpp"
 #include "Node.hpp"
 
@@ -23,7 +24,7 @@ bool Document::save(const std::string &filename) const {
     return false;
 }
 
-void Document::setRoot(std::shared_ptr<Node> node) {
+void Document::setRoot(std::shared_ptr<ObjectNode> node) {
     _root = node;
     if (_root) {
         // Lie récursivement tous les nœuds à ce document

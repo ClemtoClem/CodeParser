@@ -1,8 +1,14 @@
-<main>
-    <string name="title">This is an title</string>
-    <number name="value">38</number>
-    <vec2 name="vector">
-        <number name="x">10</number>
-        <number name="y">15</number>
-    </vec2>
-</main>
+<!-- 1 page -->
+<container id="page-1" active="true">
+    <label id="title" color="white" font-size="16">This is an title</label>
+    <button id="next-page-btn" color="white" font-size="12">Next page</button>
+    <label id="page-number">1<label>
+</container>
+
+<!-- 2 page -->
+<container id="page-2" active="false">
+    <label id="title" color="white" font-size="16">This is an title</label>
+    <container id="content">Hello <label id="user-name" font-style="bold"></label>! How are you?</container>
+    <button id="next-page-btn" color="white" font-size="12">Previous page</button>
+    <label id="page-number">2<label>
+</container>

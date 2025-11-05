@@ -5,9 +5,9 @@
 #include <memory>
 #include <string>
 #include <sstream>
-#include <map>
 #include <vector>
 #include <algorithm>
+#include "LinkedMap.hpp"
 #include "Document.hpp"
 
 inline bool strToLong(const std::string &value, long &result) {
@@ -239,7 +239,7 @@ public:
 
     void link(std::shared_ptr<Document> doc) override;
 
-    const std::map<std::string, std::shared_ptr<Node>>& getValues() const { return _map; }
+    const LinkedMap<std::string, std::shared_ptr<Node>>& getValues() const { return _map; }
 
     std::shared_ptr<ObjectNode> set(const std::string &key, std::shared_ptr<Node> value);
 
@@ -255,7 +255,7 @@ public:
 
 
 private:
-    std::map<std::string, std::shared_ptr<Node>> _map;
+    LinkedMap<std::string, std::shared_ptr<Node>> _map;
 };
 
 #endif // __NODE_HPP

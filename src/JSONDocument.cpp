@@ -9,8 +9,12 @@
 
 bool JSONDocument::decode(std::istream &is) {
     try {
-        setRoot(parseNode(is)); // setRoot lie aussi le document
-        return getRoot() != nullptr;
+        auto node = parseNode(is);
+        if (node != nullptr && node->getType() == NodeType::OBJECT) {
+            setRoot(std::dynamic_pointer_cast<ObjectNode>(node)); // setRoot lie aussi le document
+            return true;
+        }
+        return false;
     } catch (...) {
         return false;
     }
